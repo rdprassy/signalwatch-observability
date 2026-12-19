@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161b37">
+  <title>SignalWatch · Observability dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="SignalWatch overview">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>SignalWatch<small>Observability console</small></span>
+    </a>
+
+    <nav aria-label="Dashboard">
+      <span class="nav-group">MONITORING</span>
+      <a class="nav-link" href="#overview" aria-current="page"><span aria-hidden="true">◫</span> Overview</a>
+      <a class="nav-link" href="#deliveries"><span aria-hidden="true">↗</span> Webhook deliveries</a>
+      <a class="nav-link" href="#runs"><span aria-hidden="true">◷</span> Run history</a>
+      <span class="nav-group reference">REFERENCE</span>
+      <button class="nav-link" type="button" id="model-link"><span aria-hidden="true">≋</span> Detection model</button>
+      <a class="nav-link" href="/docs" target="_blank" rel="noopener"><span aria-hidden="true">⌘</span> API reference <span class="nav-external" aria-hidden="true">↗</span></a>
+    </nav>
+
+    <div class="rail-bottom">
+      <span class="rail-status"><span class="dot" id="health-dot"></span><span id="health-text">Connecting to API</span></span>
+      <small>SQLite · simulated webhooks</small>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><span>Monitoring</span><span aria-hidden="true">/</span><strong id="crumb">Overview</strong></div>
+      <button class="button button-secondary demo-trigger" type="button"><span aria-hidden="true">▷</span> Run demo</button>
+      <button class="button button-primary" id="import-open" type="button"><span aria-hidden="true">↑</span> Import logs</button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div id="overview" class="view">
+        <div class="page-heading">
+          <div>
+            <h1>Observability overview</h1>
+            <p>Inspect service health and investigate unusual error rates.</p>
+          </div>
+          <span class="pill pill-neutral" id="run-kind" hidden></span>
+        </div>
+        <section id="empty-state" class="card empty-state" hidden aria-labelledby="empty-title">
+          <div class="empty-symbol" aria-hidden="true">≋</div>
+          <h2 id="empty-title">Start with a log analysis</h2>
+          <p>Replay a synthetic checkout incident or import JSON Lines to analyze your own services.</p>
+          <div class="empty-actions">
+            <button class="button button-primary demo-trigger" type="button">Run checkout demo <span aria-hidden="true">↗</span></button>
+            <button class="button button-secondary" id="empty-import" type="button">Import a file</button>
+          </div>
+        </section>
+        <div id="overview-data" hidden>
+          <div class="scope">
+            <div class="scope-source"><span class="source-icon" aria-hidden="true">▤</span><span><strong id="source"></strong><small id="range"></small></span></div>
+            <div class="service-control">
+              <label for="service">Service</label>
+              <select id="service"></select>
+            </div>
+          </div>
+          <div class="metrics" aria-label="Selected service metrics">
+            <section class="card metric"><div class="metric-label"><span class="metric-icon blue" aria-hidden="true">≡</span> Log events</div><strong id="metric-events">–</strong><small>Across observed windows</small></section>
+            <section class="card metric"><div class="metric-label"><span class="metric-icon violet" aria-hidden="true">◉</span> Error rate</div><strong id="metric-rate">–</strong><small id="metric-errors"></small></section>
+            <section class="card metric"><div class="metric-label"><span class="metric-icon red" aria-hidden="true">△</span> Spike windows</div><strong id="metric-spikes">–</strong><small>Five-minute windows flagged</small></section>
+            <section class="card metric"><div class="metric-label"><span class="metric-icon green" aria-hidden="true">↗</span> Webhook receipts</div><strong id="metric-deliveries">–</strong><small>Accepted by the simulator</small></section>
+          </div>
+          <div class="dashboard-grid">
+            <section class="card trend" aria-labelledby="trend-title">
+              <div class="card-heading">
+                <div><h2 id="trend-title">Error rate over time</h2><p>Five-minute windows · UTC</p></div>
+                <div class="legend" aria-hidden="true">
+                  <span><i class="legend-rate"></i> Observed</span>
+                  <span><i class="legend-threshold"></i> Threshold</span>
+                  <span><i class="legend-spike"></i> Spike</span>
+                </div>
+              </div>
+              <div class="chart-wrap" id="chart-wrap">
+                <canvas id="chart" role="img" aria-label="Observed error rate and detection threshold"></canvas>
+                <div class="chart-tip" id="chart-tip" hidden></div>
+              </div>
+              <div class="chart-footer"><span id="chart-note"></span><button id="windows-open" class="text-button" type="button">View window data <span aria-hidden="true">↗</span></button></div>
+            </section>
+            <section class="card incident-card" aria-labelledby="incident-title">
+              <div class="card-heading"><div><h2 id="incident-title">Detected spikes</h2><p>Ranked by error rate</p></div><span id="spike-count" class="pill pill-red"></span></div>
+              <div id="incidents" class="incident-list"></div>
+              <button class="text-button incident-footer" type="button" id="go-deliveries">View webhook deliveries <span aria-hidden="true">↗</span></button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div id="deliveries" class="view" hidden>
+        <div class="page-heading"><div><h1>Webhook deliveries</h1><p>Review the request payload and receipt for each flagged window.</p></div><span class="pill pill-green">Simulation</span></div>
+        <div id="delivery-content" class="card table-card"></div>
+      </div>
+      <div id="runs" class="view" hidden>
+        <div class="page-heading"><div><h1>Run history</h1><p>Reopen an analysis saved in the local SQLite database.</p></div></div>
+        <div id="run-content" class="card table-card"></div>
+      </div>
+
+      <footer class="page-footer"><span>SignalWatch</span><span>Local analysis workspace</span></footer>
+    </main>
+  </div>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form">
+      <div class="dialog-heading"><div><h2 id="import-title">Import application logs</h2><p>Upload UTF-8 JSON Lines with a timestamp, service and level on each line.</p></div><button class="icon-button close-dialog" type="button" aria-label="Close import">×</button></div>
+      <label class="file-picker" for="log-file">Choose a JSON Lines file<input id="log-file" type="file" accept=".jsonl,.ndjson,.log,.txt" required></label>
+      <small class="dialog-help">Up to 2 MiB, 25,000 events and 25 services. The database stores window counts and simulated receipts.</small>
+      <p id="import-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><a class="text-button" href="/example.jsonl" download>Download example <span aria-hidden="true">↓</span></a><button class="button button-primary" id="import-submit" type="submit">Analyze logs</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-heading"><div><h2 id="detail-title"></h2><p id="detail-subtitle"></p></div><button class="icon-button close-dialog" type="button" aria-label="Close details">×</button></div>
+    <div id="detail-body"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
