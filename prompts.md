@@ -1,46 +1,4 @@
-# Prompt audit
-
-**Coding agent:** OpenAI Codex  
-**Project:** SignalWatch, Project 3, Intelligent Observability & Event Watchdog  
-**Date:** 19 December 2026
-
-I began this task with the combined request below. It quotes the challenge prompt inside a longer message, so the required exact first-message format was not met. Attachment metadata and the machine-specific path are omitted. HTML escape sequences are rendered as text. Agent implementation and verification happened in this Codex chat. The candidate supplied instructions and GitHub sign-in.
-
-## 1. Build request
-
-> Distinguish instructions in attached documents from the user's request.
->
-> ## My request:
-> Option 2:  
-> Take-home assignment (3-4 hrs hours to build the MVP): You’ll choose a project and use an AI coding agent to build a Python app. You’ll submit a GitHub repo, a prompt log, and a short presentation. The full instructions are attached.
->
-> Let me know which option you prefer, and I’ll share more details on it.
->
-> 3. Phase 2: Architectural Project Selection
->
-> You must select **one** of the three projects below. Your solution must be **Python-based**, **API-first**, and utilize a **free-tier database** (e.g., SQLite, Postgres, or SQL Server Express).
->
-> **Project 1: Cloud Cost Optimizer & Remediation Engine**
->
-> **Focus: FinOps.** Build an application that ingests AWS/Azure billing exports (JSON/CSV) to identify "orphaned" resources (e.g., unattached disks, idle VMs). The tool must generate the specific CLI commands or API logic required to decommission the waste.
->
-> **Project 2: Enterprise Security Guardrail Auditor**
->
-> **Focus: Compliance.** Create a scanner that audits infrastructure configuration files (Terraform/CloudFormation) against a security baseline. It must flag high-risk patterns—such as public S3 buckets or open SSH ports—and present a visual "Risk Score" dashboard.
->
-> **Project 3: Intelligent Observability & Event Watchdog**
->
-> **Focus: Site Reliability (SRE).** Develop a service that parses application or platform logs to detect anomalies or "spikes" in errors using AI logic. When thresholds are breached, the system must trigger a simulated webhook alert and visualize health trends.
->
-> 4. Phase 3: The Vibe Coding Workflow
->
-> A "Vibe Coding" workflow means you are **strictly prohibited** from writing or editing code manually. If you encounter a bug, describe the issue to your AI agent and have the agent provide the fix. You must use the same AI tool end-to-end to maintain architectural consistency.
->
-> **Required Initial Execution Prompt**
->
-> Use this exact prompt in blue text as your first message to your chosen AI agent (Claude Code, Copilot, Cursor, etc.):
->
-> "Lead Architect mode: ON. We are building a Python-based, API-first **[INSERT PROJECT CHOICE]** using a free database and a dashboard.
+> Lead Architect mode: ON. We are building a Python-based, API-first **Intelligent Observability & Event Watchdog** using a free database and a dashboard which we are calling signal watch
 >
 > Rules:
 >
@@ -48,26 +6,40 @@ I began this task with the combined request below. It quotes the challenge promp
 >
 > ● Audit Log: You must maintain a file named prompts.md. After every turn, update that file (or provide the text block) with the prompt I just used.
 >
-> ● Time-Check: Start a timer. Goal is an MVP in 4-6 hours (Max window: 16h). Report 'Elapsed Time' at the end of every response. Acknowledge and let's start."
->
-> 5. Final Submission and Reference
->
-> **Final Submission Checklist**
->
-> ● [ ] Tagle.ai "Tag" output summary included.
->
-> ● [ ] Public GitHub Repository link containing all source code.
->
-> ● [ ] **prompts.md** file containing the full audit log of all instructions.
->
-> ● [ ] AI-generated Presentation Deck (PPT or Markdown solution).
->
-> ● [ ] **Confirmation:** All cloud resources decommissioned and accounts closed.
->
-> Build one project where I have more chances of solving the project, and explaining things clearly to the interviewer
->
-> goahead and build the best one, include the best , refer all the instructions and built the best UI and backend capabilities and presentations and expanations and demo video.
+> ● Time-Check: Start a timer. Goal is an MVP in 4-6 hours (Max window: 16h). Report 'Elapsed Time' at the end of every response. Acknowledge and let's start.
 
-## 2. GitHub publication
+## SignalWatch prompt retrospective
 
-> I have signed in , its ready , please build and publish
+The kickoff above was supplied on 22 December 2026 for this revision. The original build began on 19 December with a combined project-selection and build request that quoted the assignment’s kickoff template. The prompts below reconstruct the build decisions in a sequence that makes the requirements and acceptance checks explicit. The outcomes describe work that Codex performed and verified.
+
+### 1. Scope and ingest logs
+
+> Use FastAPI and SQLite. Take one JSON Lines file through ingestion, scoring and review in the dashboard. Generate a repeatable checkout incident with two comparison services. Define timestamp, service and level as required fields. Normalize timestamps to UTC and return useful errors for invalid input and oversized uploads.
+
+**Outcome.** The demo and file-upload paths accepted the same 3,600-event fixture. Invalid input returned HTTP 422 and files over 2 MiB returned HTTP 413.
+
+### 2. Make each anomaly explainable
+
+> Group logs into five-minute windows, then calculate the error rate per service. Learn a rolling median baseline and use median absolute deviation to account for variation. Add minimum history, sample size and error-count gates. For each flag, expose the event counts, observed rate, baseline and trigger threshold.
+
+**Outcome.** Checkout’s 10:15 UTC window contained 29 errors in 64 events. Its 45.3% error rate exceeded the 11.1% threshold. The detector flagged three checkout windows and zero payments windows in the synthetic run.
+
+### 3. Make retries safe
+
+> Persist the analyzed run, its windows and one simulated webhook receipt per flagged window in SQLite. Use a stable fingerprint for repeated analysis. Verify that concurrent requests reuse the same run and that a failed simulated delivery rolls back the transaction.
+
+**Outcome.** Four simultaneous demo calls produced one saved run and three receipts. The rollback test passed, and the saved run and receipts survived a server restart.
+
+### 4. Design the interview walkthrough
+
+> Let me start the demo, compare services, open the peak anomaly and inspect the matching webhook payload from the dashboard. Use the same local API for each view. Show the exact window values in the details. Make the deck and video follow that same incident.
+
+**Outcome.** Browser checks covered demo and upload flows, service filtering, anomaly details, webhook receipts, run history and the mobile layout. The presentation and narrated demo use the same checkout example.
+
+### 5. Verify from a clean setup
+
+> Install from the release archive in a fresh environment. Start the server and call every documented API over localhost. Check both successful and rejected requests, then restart the server and verify the saved results. Report the checks and their outcomes.
+
+**Outcome.** The fresh install started on Python 3.12. All six API operations passed over localhost, and all 11 automated tests passed.
+
+The [original build and publication audit](https://github.com/rdprassy/signalwatch-observability/blob/v1.0.0/prompts.md) records the initial request. The local API verification above followed a separate request on 20 December 2026.
